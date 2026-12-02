@@ -4,7 +4,7 @@
 
 За звичайного використання застосунок звертається до сервера [Світлобота](https://svitlobot.in.ua). Сервер визначає зміну статусу та публікує повідомлення в Telegram-каналі. **Застосунок не публікує такі повідомлення в канал самостійно**, доки ви окремо не ввімкнете Telegram-fallback.
 
-[Інструкція до застосунку](https://baskerville42.github.io/SvitloBotIOS/) · [Політика приватності](https://baskerville42.github.io/SvitloBotIOS/privacy-policy.html) · [Умови використання](https://baskerville42.github.io/SvitloBotIOS/terms-of-use.html) · [Повідомити про вразливість](SECURITY.md)
+[Інструкція до застосунку](https://uapowerguardkit.github.io/SvitloBotIOS/) · [Політика приватності](https://uapowerguardkit.github.io/SvitloBotIOS/privacy-policy.html) · [Умови використання](https://uapowerguardkit.github.io/SvitloBotIOS/terms-of-use.html) · [Повідомити про вразливість](SECURITY.md)
 
 [![CodeQL](https://github.com/Baskerville42/SvitloBotIOS/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/Baskerville42/SvitloBotIOS/actions/workflows/codeql.yml) [![OpenSSF Best Practices](https://www.bestpractices.dev/projects/15272/badge)](https://www.bestpractices.dev/projects/15272) [![Documentation](https://github.com/Baskerville42/SvitloBotIOS/actions/workflows/pages.yml/badge.svg?branch=main)](https://github.com/Baskerville42/SvitloBotIOS/actions/workflows/pages.yml)
 
@@ -46,7 +46,7 @@
 3. Увімкніть Telegram-fallback у налаштуваннях і введіть токен бота та ідентифікатор каналу або його `@username`.
 4. Перевірте налаштування й підтвердьте ввімкнення режиму.
 
-Токен Telegram зберігається у Keychain на пристрої. Не публікуйте його, ключ каналу чи приватний ідентифікатор каналу у звітах, скриншотах або комітах. Докладніше про обробку даних — у [політиці приватності](https://baskerville42.github.io/SvitloBotIOS/privacy-policy.html).
+Токен Telegram зберігається у Keychain на пристрої. Не публікуйте його, ключ каналу чи приватний ідентифікатор каналу у звітах, скриншотах або комітах. Докладніше про обробку даних — у [політиці приватності](https://uapowerguardkit.github.io/SvitloBotIOS/privacy-policy.html).
 
 ## Скріншоти
 

@@ -1,6 +1,6 @@
 # Support
 
-For usage questions, start with the [SvitloBot documentation site](https://baskerville42.github.io/SvitloBotIOS/) and its [FAQ](https://baskerville42.github.io/SvitloBotIOS/faq.html).
+For usage questions, start with the [SvitloBot documentation site](https://uapowerguardkit.github.io/SvitloBotIOS/) and its [FAQ](https://uapowerguardkit.github.io/SvitloBotIOS/faq.html).
 
 For an app bug or feature request, use the matching issue form in this repository. Include your app version, iOS/iPadOS version, device model, and steps to reproduce. Share only sanitized logs and screenshots.
 
