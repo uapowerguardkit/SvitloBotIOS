@@ -66,11 +66,7 @@ class ContentViewModel: ObservableObject {
             validateChannelKey()
         }
     }
-    @Published var isCharging: Bool = false {
-        didSet {
-            validateConditions()
-        }
-    }
+    @Published private(set) var isCharging = false
     @Published var isConnected: Bool = false {
         didSet {
             validateConditions()
@@ -160,6 +156,7 @@ class ContentViewModel: ObservableObject {
     private var timer: AnyCancellable?
     private var telegramRetryTimer: AnyCancellable?
     private var batteryObserver: AnyCancellable?
+    private var batteryPoll: AnyCancellable?
     private let monitor = NWPathMonitor()
     private let queue = DispatchQueue(label: "NetworkMonitor")
     private var isSendingTelegramMessage = false
@@ -234,15 +231,19 @@ class ContentViewModel: ObservableObject {
 
     private func validateConditions() {
         updateLowBatteryAlert()
-        if canPerformAutoRequest() {
-            requestStatus = .idle
-            startRequestTimerIfNeeded()
-        } else {
+        guard canPerformAutoRequest() else {
+            timer?.cancel()
+            timer = nil
             requestStatus = .error
+            return
         }
+
+        guard timer == nil else { return }
+        startRequestTimer()
+        performAutoRequest()
     }
 
-    func startMonitoringBattery() {
+    private func startMonitoringBattery() {
         UIDevice.current.isBatteryMonitoringEnabled = true
         batteryObserver = NotificationCenter.default.publisher(for: UIDevice.batteryStateDidChangeNotification)
             .merge(with: NotificationCenter.default.publisher(for: UIDevice.batteryLevelDidChangeNotification))
@@ -251,13 +252,27 @@ class ContentViewModel: ObservableObject {
             .sink { [weak self] _ in
                 self?.updateChargingStatus()
             }
+        batteryPoll = Timer.publish(every: 5, on: .main, in: .common)
+            .autoconnect()
+            .sink { [weak self] _ in
+                guard UIApplication.shared.applicationState == .active else { return }
+                self?.refreshChargingStatus()
+            }
         updateChargingStatus()
     }
 
     func updateChargingStatus() {
         updateLowBatteryAlert()
-        let newChargingStatus = (UIDevice.current.batteryState == .charging || UIDevice.current.batteryState == .full)
+        refreshChargingStatus()
+    }
+
+    private func refreshChargingStatus() {
+        let batteryState = UIDevice.current.batteryState
+        let newChargingStatus = batteryState == .charging || batteryState == .full
         let defaults = UserDefaults.standard
+
+        guard lastObservedChargingStatus != newChargingStatus else { return }
+        defer { validateConditions() }
 
         if !didEstablishTelegramBaselineThisSession {
             establishTelegramBaseline(isCharging: newChargingStatus)
@@ -273,14 +288,6 @@ class ContentViewModel: ObservableObject {
             lastObservedChargingStatus = newChargingStatus
             isCharging = newChargingStatus
             defaults.set(newChargingStatus, forKey: SharedMonitoringState.lastObservedChargingStateKey)
-            return
-        }
-
-        guard previousStatus != newChargingStatus else {
-            retryPendingChargingTransitions()
-            if newChargingStatus {
-                defaults.set(false, forKey: SharedMonitoringState.immediateOffSentKey)
-            }
             return
         }
 
@@ -763,7 +770,6 @@ class ContentViewModel: ObservableObject {
     }
 
     private func startRequestTimer() {
-        timer?.cancel()
         timer = Timer.publish(every: 60, on: .main, in: .default)
             .autoconnect()
             .sink { [weak self] _ in
@@ -771,16 +777,8 @@ class ContentViewModel: ObservableObject {
             }
     }
 
-    private func startRequestTimerIfNeeded() {
-        if canPerformAutoRequest() {
-            performAutoRequest()
-            startRequestTimer()
-        } else {
-            timer?.cancel()
-        }
-    }
-
-    func performAutoRequest() {
+    private func performAutoRequest() {
+        refreshChargingStatus()
         if canPerformAutoRequest() {
             performApiRequest()
         } else {
